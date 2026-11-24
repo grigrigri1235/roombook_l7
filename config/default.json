@@ -1,0 +1,24 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "page_size": 20
+  },
+  "db": {
+    "path": "data/roombook.json"
+  },
+  "mail": {
+    "from": "rooms@campus.example",
+    "smtp_host": "localhost",
+    "smtp_port": 25
+  },
+  "payments": {
+    "currency": "ILS",
+    "timeout_ms": 3000
+  },
+  "booking": {
+    "open_hour": 8,
+    "close_hour": 22,
+    "max_hours": 4
+  }
+}
