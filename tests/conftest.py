@@ -4,6 +4,7 @@ from datetime import datetime
 import pytest
 
 import api
+import waitlist
 from config import load_config
 from db import Store
 from jobs import mailer
@@ -19,6 +20,7 @@ def fresh_service(tmp_path):
     pay.gateway = Gateway()
     retry.reset_stats()
     mailer.outbox.clear()
+    waitlist.clear()
     yield
 
 

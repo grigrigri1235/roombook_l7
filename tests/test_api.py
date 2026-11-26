@@ -91,3 +91,11 @@ def test_cancel_twice_is_refused():
 def test_cancel_unknown_booking_is_refused():
     with pytest.raises(api.BookingError):
         api.cancel_booking("B99999")
+
+
+def test_cancel_tells_the_user_who_waits():
+    booking = api.create_booking("dan@campus.example", "A210", "20/11/2026", 10, 12)
+    api.join_waitlist(USER, "A210", "20/11/2026")
+    api.cancel_booking(booking.id, now=datetime(2026, 11, 18, 9, 0))
+    assert mailer.outbox[-1]["to"] == USER
+    assert mailer.outbox[-1]["subject"] == "Room A210 is free"

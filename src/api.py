@@ -5,7 +5,8 @@ from bookings.dates import parse_date
 from bookings.pricing import booking_price
 from config import load_config
 from db import Store
-from jobs.mailer import send_cancellation, send_confirmation
+import waitlist
+from jobs.mailer import send_cancellation, send_confirmation, send_room_free
 from models import Booking, Order
 from payments.pay import refund
 from payments.retry import pay_for_booking
@@ -66,4 +67,13 @@ def cancel_booking(booking_id, now=None):
     refunded = refund(booking, now or datetime.now())
     booking.cancelled = True
     send_cancellation(booking, refunded)
+    user = waitlist.next_in_line(booking.room_id, booking.start.date())
+    if user is not None:
+        send_room_free(user, booking)
     return refunded
+
+
+def join_waitlist(user, room_id, date_text):
+    """Wait for a room that is taken. Returns the place in line."""
+    store.room(room_id)
+    return waitlist.join(user, room_id, parse_date(date_text))

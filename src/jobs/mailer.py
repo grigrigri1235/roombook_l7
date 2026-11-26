@@ -33,3 +33,14 @@ def send_cancellation(booking, refunded):
     message = _message(booking.user, f"Booking {booking.id} cancelled", body)
     outbox.append(message)
     return message
+
+
+def send_room_free(user, booking):
+    """Tell a user on the waitlist that the room they wanted is free again."""
+    body = (
+        f"Room {booking.room_id} is free on {format_date(booking.start.date())}, "
+        f"{booking.start.hour}:00 to {booking.end.hour}:00. Book it before someone else does."
+    )
+    message = _message(user, f"Room {booking.room_id} is free", body)
+    outbox.append(message)
+    return message
