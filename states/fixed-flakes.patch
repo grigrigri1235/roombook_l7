@@ -1,0 +1,58 @@
+diff --git a/tests/flaky/test_clock.py b/tests/flaky/test_clock.py
+index 334ac06..1af0a8a 100644
+--- a/tests/flaky/test_clock.py
++++ b/tests/flaky/test_clock.py
+@@ -9,12 +9,10 @@ from datetime import datetime
+ import pytest
+ 
+ import api
+-from bookings.dates import format_date
+ 
+ 
+ @pytest.mark.quarantine
+ def test_late_cancel_refunds_half():
+-    today = format_date(datetime.now().date())
+-    booking = api.create_booking("dana", "A101", today, 20, 21)
+-    refunded = api.cancel_booking(booking.id)
++    booking = api.create_booking("dana", "A101", "09/12/2026", 20, 21)
++    refunded = api.cancel_booking(booking.id, now=datetime(2026, 12, 9, 12, 0))
+     assert refunded == booking.price * 50 // 100
+diff --git a/tests/flaky/test_shared.py b/tests/flaky/test_shared.py
+index 2a2c3d0..3baef4b 100644
+--- a/tests/flaky/test_shared.py
++++ b/tests/flaky/test_shared.py
+@@ -8,15 +8,18 @@ Turn the shuffle off:  pytest tests/flaky/test_shared.py -v -p no:randomly
+ """
+ import pytest
+ 
+-cart = []
++
++@pytest.fixture
++def cart():
++    return []
+ 
+ 
+ @pytest.mark.quarantine
+-def test_cart_starts_empty():
++def test_cart_starts_empty(cart):
+     assert cart == []
+ 
+ 
+ @pytest.mark.quarantine
+-def test_add_room():
++def test_add_room(cart):
+     cart.append("A101")
+     assert cart == ["A101"]
+diff --git a/tests/flaky/test_sleep.py b/tests/flaky/test_sleep.py
+index 5d5c180..48d9ecc 100644
+--- a/tests/flaky/test_sleep.py
++++ b/tests/flaky/test_sleep.py
+@@ -31,5 +31,7 @@ class ConfirmationJob:
+ @pytest.mark.quarantine
+ def test_result_is_ready():
+     job = ConfirmationJob()
+-    time.sleep(0.1)
++    deadline = time.monotonic() + 2
++    while not job.sent and time.monotonic() < deadline:
++        time.sleep(0.01)
+     assert job.sent == ["confirmation"]
