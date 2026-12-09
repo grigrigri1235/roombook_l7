@@ -61,11 +61,15 @@ def create_booking(user, room_id, date_text, start_hour, end_hour):
 
 
 def cancel_booking(booking_id, now=None):
-    booking = store.bookings.get(booking_id)
-    if booking is None or booking.cancelled:
+    try:
+        booking = store.get_booking(booking_id)
+    except KeyError:
+        raise BookingError("no such booking") from None
+    if booking.cancelled:
         raise BookingError("no such booking")
     refunded = refund(booking, now or datetime.now())
     booking.cancelled = True
+    store.update(booking)
     send_cancellation(booking, refunded)
     user = waitlist.next_in_line(booking.room_id, booking.start.date())
     if user is not None:
