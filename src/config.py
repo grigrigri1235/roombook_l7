@@ -14,3 +14,4 @@ def load_config():
         with open(CONFIG_PATH, encoding="utf-8") as f:
             _settings = json.load(f)
     return _settings
+# w3.4 timing 1
