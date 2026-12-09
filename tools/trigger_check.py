@@ -93,9 +93,13 @@ def main():
     ap.add_argument("--skill")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--run", action="store_true")
-    ap.add_argument("--state"); ap.add_argument("--prompt", default="obvious"); ap.add_argument("--out")
-    ap.add_argument("--n", type=int, default=1); ap.add_argument("--base", default="main")
-    ap.add_argument("--model", default="sonnet"); ap.add_argument("--max-turns", type=int)
+    ap.add_argument("--state")
+    ap.add_argument("--prompt", default="obvious")
+    ap.add_argument("--out")
+    ap.add_argument("--n", type=int, default=1)
+    ap.add_argument("--base", default="main")
+    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--max-turns", type=int)
     a = ap.parse_args()
     paths = list(a.paths)
     if a.run:
@@ -117,10 +121,12 @@ def main():
     for p in paths:
         t = find_trace(p)
         if not t.is_file():
-            print(f"{p}: no trace", file=sys.stderr); continue
+            print(f"{p}: no trace", file=sys.stderr)
+            continue
         rows.append(check(t, a.skill))
     if a.json:
-        print(json.dumps(rows if len(rows) != 1 else rows[0], indent=2)); return
+        print(json.dumps(rows if len(rows) != 1 else rows[0], indent=2))
+        return
     for i, r in enumerate(rows, 1):
         print(fmt(r, f"run{i}"))
     key = "match" if a.skill else "triggered"
