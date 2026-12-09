@@ -5,6 +5,7 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - ".github/workflows/**"
   push:
     branches: [main]
 
