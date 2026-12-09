@@ -8,6 +8,9 @@
 #      NO_GRADE=1 skips grading; PY (grader interpreter, default $PY_VENV/bin/python).
 #      ALLOWED_TOOLS (default below), EXTRA_ARGS. D12: model sonnet. NEVER --bare (it skips skills).
 set -euo pipefail
+# ISOLATION (mandatory): every claude call uses a clean config dir, so the teacher's ~/.claude (CLAUDE.md, personal skills) never loads.
+export CLAUDE_CONFIG_DIR="${CLEAN_CONFIG_DIR:-$HOME/experiments/L7-experiments/claude-clean}"
+[ -d "$CLAUDE_CONFIG_DIR" ] || { echo "no clean config dir: $CLAUDE_CONFIG_DIR" >&2; exit 2; }
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="" PROMPT_ID="endpoint" OUT="" BASE="main" MODEL="sonnet" DRY=0
 while [ $# -gt 0 ]; do case "$1" in
@@ -34,7 +37,7 @@ DEMO_ROOT="$WORK" DEMO_BASE="$BASE" bash "$WORK/states/$STATE.sh" >"$OUT/state.l
 # strip the answer key, then start a new history so `git log` shows nothing of it
 ( cd "$WORK"
   rm -rf states reset.sh prompts.md tools/grade_endpoint.py tools/run_one.sh tools/run_batch.sh \
-         tools/trace_summary.py tools/selftest_grader.sh tools/testdata
+         tools/trace_summary.py tools/trigger_check.py tools/selftest_grader.sh tools/testdata
   rmdir tools 2>/dev/null || true
   rm -rf .git && git init -q -b main && git config core.autocrlf false
   git config user.email run@example.invalid && git config user.name run
