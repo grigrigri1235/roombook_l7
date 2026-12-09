@@ -42,6 +42,12 @@ class Store:
     def bookings_for(self, room_id):
         return [b for b in self.bookings.values() if b.room_id == room_id and not b.cancelled]
 
+    def get_booking(self, booking_id):
+        try:
+            return self.bookings[booking_id]
+        except KeyError:
+            raise KeyError(f"no such booking: {booking_id}") from None
+
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         rows = [

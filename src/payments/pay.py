@@ -24,7 +24,7 @@ def refund(booking, cancelled_at):
     if hours_left >= FULL_REFUND_HOURS:
         amount = booking.price
     elif hours_left > 0:
-        amount = booking.price * (LATE_REFUND_PERCENT // 100)
+        amount = booking.price * LATE_REFUND_PERCENT // 100
     else:
         amount = 0
     if amount > 0:
