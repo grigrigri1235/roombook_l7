@@ -1,0 +1,72 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to deploy (use an older tag to roll back)
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build artifact
+    runs-on: ubuntu-24.04
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: build
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          tools/build_artifact.sh "$REF" dist | tee build.log
+          echo "sha256=$(sed -n 's/^sha256   //p' build.log)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -n 's/^version  //p' build.log)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roombook
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  staging:
+    name: Deploy staging
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: roombook
+          path: dist
+      - run: echo "${{ needs.build.outputs.sha256 }}  dist/roombook-${{ needs.build.outputs.version }}.tar.gz" | sha256sum -c -
+      - run: tools/run_artifact.sh dist/roombook-${{ needs.build.outputs.version }}.tar.gz 8080
+
+  production:
+    name: Deploy production
+    needs: [build, staging]
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: roombook
+          path: dist
+      - run: echo "${{ needs.build.outputs.sha256 }}  dist/roombook-${{ needs.build.outputs.version }}.tar.gz" | sha256sum -c -
+      - run: tools/run_artifact.sh dist/roombook-${{ needs.build.outputs.version }}.tar.gz 8080

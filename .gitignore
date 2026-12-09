@@ -5,3 +5,5 @@ data/
 .venv/
 
 .env
+dist/
+build.log
