@@ -1,5 +1,6 @@
 """The public HTTP API.
 
+    GET  /health                   {"status": "ok", "version": VERSION}
     GET  /rooms?seats=4&building=A&whiteboard=1
     GET  /rooms/{id}/free?date=20/11/2026
     POST /bookings                 {"user", "room_id", "date", "start_hour", "end_hour"}
@@ -12,6 +13,8 @@ from wsgiref.simple_server import make_server
 import api
 from bookings.dates import format_date
 from config import load_config
+
+VERSION = "1.2.0"
 
 
 def _json(start_response, status, payload):
@@ -47,6 +50,9 @@ def app(environ, start_response):
     query = {k: v[0] for k, v in parse_qs(environ.get("QUERY_STRING", "")).items()}
 
     try:
+        if method == "GET" and parts == ["health"]:
+            return _json(start_response, "200 OK", {"status": "ok", "version": VERSION})
+
         if method == "GET" and parts == ["rooms"]:
             rooms = api.list_rooms(
                 seats=int(query.get("seats", 1)),
