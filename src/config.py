@@ -1,3 +1,4 @@
+import os
 """Settings, read once from config/default.json."""
 import json
 from pathlib import Path
