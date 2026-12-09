@@ -11,7 +11,7 @@ index f5d0fb3..66b4795 100644
  | POST | /bookings/{id}/cancel | Cancel a booking and refund |
  
 diff --git a/src/api.py b/src/api.py
-index 8d490ec..982186f 100644
+index d3ec4f1..a271b02 100644
 --- a/src/api.py
 +++ b/src/api.py
 @@ -60,6 +60,14 @@ def create_booking(user, room_id, date_text, start_hour, end_hour):
@@ -20,28 +20,28 @@ index 8d490ec..982186f 100644
  
 +def get_booking(booking_id):
 +    """One booking by id."""
-+    booking = store.bookings.get(booking_id)
-+    if booking is None:
-+        raise BookingError("no such booking")
-+    return booking
++    try:
++        return store.get_booking(booking_id)
++    except KeyError:
++        raise BookingError("no such booking") from None
 +
 +
  def cancel_booking(booking_id, now=None):
-     booking = store.bookings.get(booking_id)
-     if booking is None or booking.cancelled:
+     try:
+         booking = store.get_booking(booking_id)
 diff --git a/src/server.py b/src/server.py
-index cfcbb1f..a0d7918 100644
+index 389693d..bc29d87 100644
 --- a/src/server.py
 +++ b/src/server.py
-@@ -2,6 +2,7 @@
- 
+@@ -3,6 +3,7 @@
+     GET  /health                   {"status": "ok", "version": VERSION}
      GET  /rooms?seats=4&building=A&whiteboard=1
      GET  /rooms/{id}/free?date=20/11/2026
 +    GET  /bookings/{id}
      POST /bookings                 {"user", "room_id", "date", "start_hour", "end_hour"}
      POST /bookings/{id}/cancel
  """
-@@ -60,6 +61,9 @@ def app(environ, start_response):
+@@ -66,6 +67,9 @@ def app(environ, start_response):
              hours = api.room_free_hours(parts[1], query["date"])
              return _json(start_response, "200 OK", {"room_id": parts[1], "free_hours": hours})
  
@@ -52,7 +52,7 @@ index cfcbb1f..a0d7918 100644
              size = int(environ.get("CONTENT_LENGTH") or 0)
              data = json.loads(environ["wsgi.input"].read(size) or b"{}")
 diff --git a/tests/test_api.py b/tests/test_api.py
-index 2ce73e8..b77d6b8 100644
+index ddc3e32..4e4405e 100644
 --- a/tests/test_api.py
 +++ b/tests/test_api.py
 @@ -99,3 +99,13 @@ def test_cancel_tells_the_user_who_waits():
