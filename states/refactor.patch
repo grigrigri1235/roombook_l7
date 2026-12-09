@@ -1,0 +1,13 @@
+diff --git a/src/payments/pay.py b/src/payments/pay.py
+index 9214c31..fc5bc72 100644
+--- a/src/payments/pay.py
++++ b/src/payments/pay.py
+@@ -13,7 +13,7 @@ LATE_REFUND_PERCENT = 50  # cancel later, but before the start: part of the mone
+ 
+ def charge(order):
+     """Charge the customer for one order. Raises Timeout or Declined."""
+-    receipt = gateway.charge(order.id, order.amount)
++    receipt = gateway.charge(order_id=order.id, amount=order.amount)
+     log.info("charged order=%s amount=%s", order.id, order.amount)
+     return receipt
+ 
