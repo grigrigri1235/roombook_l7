@@ -1,0 +1,11 @@
+--- a/src/sqlite_store.py
++++ b/src/sqlite_store.py
+@@ -111,7 +111,7 @@
+ 
+ 
+ def _row(b):
+-    return (b.id, b.room_id, b.user, b.start.isoformat(), b.end.isoformat(),
++    return (b.id, b.user, b.user, b.start.isoformat(), b.end.isoformat(),
+             b.price, int(b.paid), int(b.cancelled))
+ 
+ 
