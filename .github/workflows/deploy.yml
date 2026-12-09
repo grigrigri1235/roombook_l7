@@ -1,5 +1,7 @@
 name: deploy
 
+run-name: deploy ${{ inputs.ref }}
+
 on:
   workflow_dispatch:
     inputs:
