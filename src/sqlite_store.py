@@ -38,7 +38,7 @@ class SqliteStore:
         self.path = path if path == ":memory:" else Path(path)
         if self.path != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(self.path))
+        self.db = sqlite3.connect(str(self.path), check_same_thread=False)  # the HTTP server runs in its own thread
         self.db.execute("PRAGMA foreign_keys = ON")  # SQLite leaves foreign keys off by default
         self.db.execute("PRAGMA synchronous = OFF")  # no disk sync: fast tests; a crash may lose data
         self.db.executescript(SCHEMA)
