@@ -1,0 +1,71 @@
+diff --git a/README.md b/README.md
+index f5d0fb3..66b4795 100644
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,7 @@ Book a study room on campus and pay for it.
+ | --- | --- | --- |
+ | GET | /rooms | Find rooms by seats, building or whiteboard |
+ | GET | /rooms/{id}/free | Free hours for a room on one day |
++| GET | /bookings/{id} | Get one booking |
+ | POST | /bookings | Book a room and pay |
+ | POST | /bookings/{id}/cancel | Cancel a booking and refund |
+ 
+diff --git a/src/api.py b/src/api.py
+index 8d490ec..982186f 100644
+--- a/src/api.py
++++ b/src/api.py
+@@ -60,6 +60,14 @@ def create_booking(user, room_id, date_text, start_hour, end_hour):
+     return booking
+ 
+ 
++def get_booking(booking_id):
++    """One booking by id."""
++    booking = store.bookings.get(booking_id)
++    if booking is None:
++        raise BookingError("no such booking")
++    return booking
++
++
+ def cancel_booking(booking_id, now=None):
+     booking = store.bookings.get(booking_id)
+     if booking is None or booking.cancelled:
+diff --git a/src/server.py b/src/server.py
+index cfcbb1f..a0d7918 100644
+--- a/src/server.py
++++ b/src/server.py
+@@ -2,6 +2,7 @@
+ 
+     GET  /rooms?seats=4&building=A&whiteboard=1
+     GET  /rooms/{id}/free?date=20/11/2026
++    GET  /bookings/{id}
+     POST /bookings                 {"user", "room_id", "date", "start_hour", "end_hour"}
+     POST /bookings/{id}/cancel
+ """
+@@ -60,6 +61,9 @@ def app(environ, start_response):
+             hours = api.room_free_hours(parts[1], query["date"])
+             return _json(start_response, "200 OK", {"room_id": parts[1], "free_hours": hours})
+ 
++        if method == "GET" and len(parts) == 2 and parts[0] == "bookings":
++            return _json(start_response, "200 OK", _booking(api.get_booking(parts[1])))
++
+         if method == "POST" and parts == ["bookings"]:
+             size = int(environ.get("CONTENT_LENGTH") or 0)
+             data = json.loads(environ["wsgi.input"].read(size) or b"{}")
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 2ce73e8..b77d6b8 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -99,3 +99,13 @@ def test_cancel_tells_the_user_who_waits():
+     api.cancel_booking(booking.id, now=datetime(2026, 11, 18, 9, 0))
+     assert mailer.outbox[-1]["to"] == USER
+     assert mailer.outbox[-1]["subject"] == "Room A210 is free"
++
++
++def test_get_booking_returns_the_booking():
++    booking = book()
++    assert api.get_booking(booking.id).id == booking.id
++
++
++def test_get_booking_unknown_id():
++    with pytest.raises(api.BookingError):
++        api.get_booking("B99999")
