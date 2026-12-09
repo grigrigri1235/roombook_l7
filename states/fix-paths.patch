@@ -1,0 +1,12 @@
+--- a/.github/workflows/test.yml
++++ b/.github/workflows/test.yml
+@@ -2,9 +2,6 @@
+ 
+ on:
+   pull_request:
+-    paths:
+-      - "src/**"
+-      - "tests/**"
+   push:
+     branches: [main]
+ 

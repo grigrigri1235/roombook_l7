@@ -1,0 +1,6 @@
+# CI lint = real errors only: pyflakes (F) + the E4/E7/E9 groups of pycodestyle.
+# No style rules, so a lint-red PR needs a real mistake (for example an unused import).
+extend-exclude = ["agent"]   # the L5 agent scripts are not part of the CI-tested app
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
