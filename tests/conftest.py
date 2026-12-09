@@ -1,4 +1,5 @@
 """Shared test setup."""
+import os
 from datetime import datetime
 
 import pytest
@@ -11,17 +12,44 @@ from jobs import mailer
 from models import Booking
 from payments import pay, retry
 from payments.gateway import Gateway
+from sqlite_store import SqliteStore
+
+STORES = [Store, SqliteStore]
 
 
 @pytest.fixture(autouse=True)
 def fresh_service(tmp_path):
-    """Every test starts with an empty store, a new gateway and an empty outbox."""
-    api.store = Store(tmp_path / "roombook.json")
+    """Every test starts with an empty store, a new gateway and an empty outbox.
+
+    The store is the dict one by default. Run the whole suite on SQLite with
+    ROOMBOOK_STORE=sqlite pytest
+    """
+    if os.environ.get("ROOMBOOK_STORE") == "sqlite":
+        api.store = SqliteStore(tmp_path / "roombook.db")
+    else:
+        api.store = Store(tmp_path / "roombook.json")
     pay.gateway = Gateway()
     retry.reset_stats()
     mailer.outbox.clear()
     waitlist.clear()
     yield
+    api.store.close()
+
+
+@pytest.fixture
+def store(tmp_path):
+    """A real SQLite database, new for each test."""
+    s = SqliteStore(tmp_path / "rb.db")
+    yield s
+    s.close()
+
+
+@pytest.fixture(params=STORES, ids=lambda cls: cls.__name__)
+def any_store(request, tmp_path):
+    """The same test on both stores."""
+    s = request.param(tmp_path / "db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
