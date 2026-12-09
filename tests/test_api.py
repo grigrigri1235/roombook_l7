@@ -24,7 +24,7 @@ def test_list_rooms_by_building(building, expected):
 
 def test_booking_is_stored_and_paid(gateway):
     booking = book()
-    assert api.store.bookings[booking.id].paid
+    assert api.store.get_booking(booking.id).paid
     assert gateway.charges == [(booking.id, 20)]
 
 

@@ -48,6 +48,13 @@ class Store:
         except KeyError:
             raise KeyError(f"no such booking: {booking_id}") from None
 
+    def update(self, booking):
+        self.bookings[booking.id] = booking
+        return booking
+
+    def close(self):
+        """Nothing to close: here so both stores can be used the same way."""
+
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         rows = [
