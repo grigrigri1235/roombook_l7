@@ -14,7 +14,7 @@ import api
 from bookings.dates import format_date
 from config import load_config
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 
 def _json(start_response, status, payload):
