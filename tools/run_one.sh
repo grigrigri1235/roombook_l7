@@ -10,6 +10,8 @@
 set -euo pipefail
 # ISOLATION (mandatory): every claude call uses a clean config dir, so the teacher's ~/.claude (CLAUDE.md, personal skills) never loads.
 export CLAUDE_CONFIG_DIR="${CLEAN_CONFIG_DIR:-$HOME/experiments/L7-experiments/claude-clean}"
+# CLAUDE_CONFIG_DIR alone does NOT hide ~/.claude/CLAUDE.md (W3.8 test: model quoted it). This does (re-tested: "NONE"). It also skips a project CLAUDE.md (the demo repo has none).
+export CLAUDE_CODE_DISABLE_CLAUDE_MDS=1
 [ -d "$CLAUDE_CONFIG_DIR" ] || { echo "no clean config dir: $CLAUDE_CONFIG_DIR" >&2; exit 2; }
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="" PROMPT_ID="endpoint" OUT="" BASE="main" MODEL="sonnet" DRY=0

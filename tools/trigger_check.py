@@ -46,7 +46,8 @@ def check(trace, want=None):
             listed = ev["skills"]
         elif t == "result":
             result = ev
-        content = (ev.get("message") or {}).get("content")
+        msg = ev.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
         if not isinstance(content, list):
             continue
         for b in content:

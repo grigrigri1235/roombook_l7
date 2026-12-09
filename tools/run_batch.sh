@@ -2,7 +2,7 @@
 # N fresh runs of one state, one tally. Usage: tools/run_batch.sh <state> <n> <outroot> [--prompt id] [--base REF] [--model M]
 # Each run: <outroot>/<state>/run<i>/ (see run_one.sh). Prints one line per run and a per-check tally.
 set -euo pipefail
-export CLAUDE_CONFIG_DIR="${CLEAN_CONFIG_DIR:-$HOME/experiments/L7-experiments/claude-clean}"   # isolation, same as run_one.sh
+export CLAUDE_CONFIG_DIR="${CLEAN_CONFIG_DIR:-$HOME/experiments/L7-experiments/claude-clean}"; export CLAUDE_CODE_DISABLE_CLAUDE_MDS=1   # isolation, same as run_one.sh
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE="$1"; N="$2"; ROOT="$3"; shift 3
 for i in $(seq 1 "$N"); do
