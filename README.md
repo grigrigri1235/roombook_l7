@@ -20,3 +20,7 @@ Book a study room on campus and pay for it.
 ## Waitlist
 
 Room taken? Join its waitlist. When the booking is cancelled, the next person in line gets an email.
+
+## Contributing
+
+Open a pull request. CI must be green before merge.
