@@ -8,7 +8,8 @@ is copied as-is for the fields that exist (duration_ms, total_cost_usd, num_turn
 Skill signal (UNVERIFIED until W3.7; docs imply a tool_use block named "Skill"): skill_calls lists every
 tool_use named Skill with its input; skill_md_reads lists Read calls whose path contains SKILL.md.
 """
-import json, sys
+import json
+import sys
 
 def main(path):
     tools, skill_calls, skill_reads, result, bad = {}, [], [], None, 0

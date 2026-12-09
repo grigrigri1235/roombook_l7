@@ -6,6 +6,8 @@ import pytest
 
 import api
 
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture
 def sqlite_api(store, monkeypatch):

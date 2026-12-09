@@ -18,7 +18,13 @@ Checks (names in the JSON):
  6 no_print  no NEW print() call under src/ or tests/ (vs base). Scored only if src/ changed vs base,
              otherwise it would pass on an untouched repo and carry no information.
 """
-import argparse, ast, json, os, re, subprocess, sys, tempfile
+import argparse
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 PROBE = r'''

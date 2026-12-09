@@ -5,6 +5,8 @@ import pytest
 
 from sqlite_store import SqliteStore
 
+pytestmark = pytest.mark.integration
+
 
 def test_booking_for_unknown_room_is_refused(store, make_booking):
     with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY constraint failed"):

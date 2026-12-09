@@ -42,7 +42,7 @@ def collect(expr=None):
     return {ln.strip() for ln in out.splitlines() if "::" in ln and not ln.startswith(" ")}
 
 
-allt = collect()
+allt = collect("quarantine or not quarantine")  # a plain run deselects quarantine (tests/flaky/conftest.py)
 sets = {s: collect(exprs[s]) for s in stages}
 smoke, quar = collect("smoke"), collect("quarantine")
 bad = []
